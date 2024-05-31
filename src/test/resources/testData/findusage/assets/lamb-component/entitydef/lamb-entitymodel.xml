@@ -1,0 +1,8 @@
+<entitymodel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/entitymodel.xsd">
+
+    <view-entity entity-name="MyTestView1">
+        <member-entity entity-alias="ETFEU" entity-name="EntityTestFindEntityUsage"/>
+    </view-entity>
+
+</entitymodel>

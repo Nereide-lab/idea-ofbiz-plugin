@@ -1,0 +1,8 @@
+<ofbiz-component name="lamb-component"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/ofbiz-component.xsd">
+
+    <entity-resource type="data" reader-name="model" loader="main" location="entitydef/lamb-entitymodel.xml"/>
+    <service-resource type="model" loader="main" location="servicedef/services.xml"/>
+
+</ofbiz-component>
