@@ -32,7 +32,7 @@ class ServiceReference extends PsiPolyVariantReferenceBase<PsiElement> {
         super(element)
     }
 
-    ResolveResult[] multiResolve(boolean incompleteCode) {
+    ResolveResult[] multiResolve(boolean incompleteCode) { // codenarc-disable UnusedMethodParameter
         List<ResolveResult> results = []
         OfbizProjectHelper ph = OfbizProjectHelper.getInstance(this.element.project)
         List<Service> definitions = ph.getServices(this.value)
