@@ -106,7 +106,7 @@ class BaseReferenceTestCase extends BaseOfbizPluginTestCase {
                 refValueName = dm.getDomElement(resolve).key
                 break
             case EntityReference:
-                refValueName = dm.getDomElement(resolve).entityName
+                refValueName = resolve.value
                 break
             case RequestMapReference:
                 refValueName = dm.getDomElement(resolve).uri

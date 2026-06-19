@@ -38,7 +38,7 @@ class EntityReference extends PsiReferenceBase<PsiElement> {
         DomElement definition = ph.getEntity(this.value)
         definition = definition ?: ph.getViewEntity(this.value)
         definition = definition ?: ph.getEntity(getEntityNameFromGetRelated(ph))
-        return definition != null ? definition.xmlElement : null
+        return definition != null ? definition.entityName.xmlAttributeValue : null
     }
 
     String getEntityNameFromGetRelated(OfbizProjectHelper ph) {
