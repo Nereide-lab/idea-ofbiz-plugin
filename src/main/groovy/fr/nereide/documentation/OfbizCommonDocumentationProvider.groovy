@@ -68,7 +68,7 @@ class OfbizCommonDocumentationProvider extends AbstractDocumentationProvider {
         if (!elementName || !tag) return null
         switch (tag.localName) {
             case 'service':
-                String serviceName = ph.getService(elementName)?.name?.value
+                String serviceName = name ?: ph.getService(elementName)?.name?.value
                 return serviceName ? generateServiceDoc(serviceName, ph) : 'Service not found'
             case 'entity':
                 String entityName = name ?: ph.getEntity(elementName)?.entityName?.value

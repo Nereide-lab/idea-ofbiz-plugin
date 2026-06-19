@@ -32,16 +32,21 @@ class ServiceReference extends PsiPolyVariantReferenceBase<PsiElement> {
         super(element)
     }
 
-    @Override
     ResolveResult[] multiResolve(boolean incompleteCode) {
         List<ResolveResult> results = []
         OfbizProjectHelper ph = OfbizProjectHelper.getInstance(this.element.project)
         List<Service> definitions = ph.getServices(this.value)
         if (!definitions) return ResolveResult.EMPTY_ARRAY
         for (Service service : definitions) {
-            results << new PsiElementResolveResult(service.xmlElement)
+            results << new PsiElementResolveResult(service.name.xmlAttributeValue)
         }
         return results.toArray(new ResolveResult[definitions.size()])
+    }
+
+    PsiElement resolve() {
+        return OfbizProjectHelper.getInstance(this.element.project)
+                .getService(this.value)
+                ?.name?.xmlAttributeValue
     }
 
     @Override
