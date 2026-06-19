@@ -25,6 +25,7 @@ import com.intellij.psi.impl.source.resolve.reference.impl.PsiMultiReference
 import com.intellij.psi.impl.source.resolve.reference.impl.providers.FileReference
 import com.intellij.util.xml.DomManager
 import fr.nereide.reference.common.EntityReference
+import fr.nereide.reference.common.ServiceReference
 import fr.nereide.reference.common.UiLabelReference
 import fr.nereide.reference.xml.GroovyServiceDefReference
 import fr.nereide.reference.xml.JavaMethodReference
@@ -106,7 +107,10 @@ class BaseReferenceTestCase extends BaseOfbizPluginTestCase {
                 refValueName = dm.getDomElement(resolve).key
                 break
             case EntityReference:
-                refValueName = dm.getDomElement(resolve).entityName
+                refValueName = resolve.value
+                break
+            case ServiceReference:
+                refValueName = resolve.value
                 break
             case RequestMapReference:
                 refValueName = dm.getDomElement(resolve).uri

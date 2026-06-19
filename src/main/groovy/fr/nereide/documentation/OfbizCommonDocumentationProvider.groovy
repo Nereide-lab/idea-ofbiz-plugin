@@ -19,6 +19,7 @@ package fr.nereide.documentation
 import com.intellij.lang.documentation.AbstractDocumentationProvider
 import com.intellij.openapi.util.text.HtmlBuilder
 import com.intellij.psi.PsiElement
+import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlTag
 import fr.nereide.documentation.format.OfbizCommonDocumentationFormatter
 import fr.nereide.documentation.format.OfbizEntityDocumentationFormatter
@@ -30,6 +31,7 @@ import fr.nereide.dom.element.service.Service
 import fr.nereide.dom.element.uilabel.Property
 import fr.nereide.project.OfbizProjectHelper
 import fr.nereide.project.utils.MiscUtils
+import fr.nereide.project.utils.XmlUtils
 
 /**
  * Documentation provider.
@@ -39,36 +41,40 @@ import fr.nereide.project.utils.MiscUtils
 class OfbizCommonDocumentationProvider extends AbstractDocumentationProvider {
 
     static String getQuickNavigateInfo(PsiElement element, String elementName) {
-        if (!element || !(element instanceof XmlTag)) return null
+        if (!element) return null
         OfbizProjectHelper ph = OfbizProjectHelper.getInstance(element.project)
-        XmlTag tag = null
-        try {
+        XmlTag tag
+        if (element instanceof XmlTag) {
             tag = element as XmlTag
-        } catch (ClassCastException ignored) {
-            return ''
+        } else {
+            tag = XmlUtils.getParentTag(element)
         }
         return tag ? getQuickNavigateDocForElement(tag, ph, elementName) : null
     }
 
     static String generateDoc(PsiElement element, String elementName) { // codenarc-disable CyclomaticComplexity
-        if (!element || !(element instanceof XmlTag)) return null
+        if (!element) return null
+        String name = null
+        if (element instanceof XmlAttributeValue) {
+            name = element.value
+        }
         OfbizProjectHelper ph = OfbizProjectHelper.getInstance(element.project)
-        XmlTag tag = null
-        try {
+        XmlTag tag
+        if (element instanceof XmlTag) {
             tag = element as XmlTag
-        } catch (ClassCastException ignored) {
-            return ''
+        } else {
+            tag = XmlUtils.getParentTag(element)
         }
         if (!elementName || !tag) return null
         switch (tag.localName) {
             case 'service':
-                String serviceName = ph.getService(elementName)?.name?.value
+                String serviceName = name ?: ph.getService(elementName)?.name?.value
                 return serviceName ? generateServiceDoc(serviceName, ph) : 'Service not found'
             case 'entity':
-                String entityName = ph.getEntity(elementName)?.entityName?.value
+                String entityName = name ?: ph.getEntity(elementName)?.entityName?.value
                 return entityName ? generateEntityDoc(entityName, ph) : 'Entity not found'
             case 'view-entity':
-                String viewName = ph.getViewEntity(elementName)?.entityName?.value
+                String viewName = name ?: ph.getViewEntity(elementName)?.entityName?.value
                 return viewName ? generateViewDoc(viewName, ph) : 'View not found'
             case 'property':
                 String propertyName = ph.getProperty(MiscUtils.getUiLabelSafeValue(elementName))?.key?.value

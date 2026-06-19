@@ -33,10 +33,10 @@ import java.util.regex.Pattern
 class XmlUtils {
 
     /**
-     * returns the xml tag parent of xml element or null if not found
+     * Returns the xml tag parent of xml element or null if not found
      */
-    static XmlTag getParentTag(XmlElement xmlElement) {
-        if (!xmlElement) return null
+    static XmlTag getParentTag(PsiElement xmlElement) {
+        if (!xmlElement || !(xmlElement instanceof XmlElement)) return null
         int i = 0
         PsiElement parent = xmlElement.parent
         while (i < 5 && parent && !(parent instanceof XmlTag)) {

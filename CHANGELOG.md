@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - [#44] adds an inspection for calls to cache on query count.
 ### Changed
 - [#44] Small refactos
+- [#46] Changed the references for Entity, views and services that now resolves to the element name, not the full tag
 
 ## [1.7.15]
 ### Changed
