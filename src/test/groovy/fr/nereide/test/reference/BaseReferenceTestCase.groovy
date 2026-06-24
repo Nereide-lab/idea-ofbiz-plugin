@@ -86,7 +86,7 @@ class BaseReferenceTestCase extends BaseOfbizPluginTestCase {
         PsiElement resolve
         if (multiExpected) {
             ResolveResult[] resolves = (myRef as PsiPolyVariantReference).multiResolve(false)
-            assert "Multi reference for $expectedRefValueName not found", resolves.size() > 1
+            assert resolves.size() > 1
             resolve = resolves[0].element
         } else {
             resolve = myRef.resolve()

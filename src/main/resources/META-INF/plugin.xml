@@ -43,11 +43,13 @@
         <codeInsight.lineMarkerProvider language="Groovy" implementationClass="fr.nereide.editor.marker.groovy.GroovyEntityEcaMarkerProvider"/>
         <codeInsight.lineMarkerProvider language="XML" implementationClass="fr.nereide.editor.marker.xml.XmlEntityEcaMarkerProvider"/>
 
-        <psi.referenceContributor language="XML" implementation="fr.nereide.reference.contributor.XmlReferenceContributor"/>
-        <psi.referenceContributor language="JAVA" implementation="fr.nereide.reference.contributor.JavaReferenceContributor"/>
-        <psi.referenceContributor language="Groovy" implementation="fr.nereide.reference.contributor.GroovyReferenceContributor"/>
+        <psi.referenceContributor language="XML" implementation="fr.nereide.reference.contributor.OfbizReferenceContributor"/>
+        <psi.referenceContributor language="JAVA" implementation="fr.nereide.reference.contributor.OfbizReferenceContributor"/>
+        <psi.referenceContributor language="Groovy" implementation="fr.nereide.reference.contributor.OfbizReferenceContributor"/>
 
-        <!-- Documentation -->
+        <lang.findUsagesProvider language="XML" implementationClass="fr.nereide.findusage.EntityFindUsagesProvider"/>
+        <referencesSearch implementation="fr.nereide.findusage.search.EntityReferencesSearch"/>
+
         <documentationProvider implementation="fr.nereide.documentation.OfbizElementResolverForDocumentationProvider" order="first"/>
         <lang.documentationProvider language="XML" implementationClass="fr.nereide.documentation.OfbizXmlDocumentationProvider"/>
 

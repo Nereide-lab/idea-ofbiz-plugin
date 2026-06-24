@@ -1,17 +1,14 @@
 package fr.nereide.test.findusage
 
-import com.intellij.psi.PsiElement
-import com.intellij.usages.Usage
+
+import com.intellij.usages.UsageInfo2UsageAdapter
 import fr.nereide.test.BaseOfbizPluginTestCase
 
 class TestFindUsageInXml extends BaseOfbizPluginTestCase {
 
-
     static final String BASE_TEST_DIR = 'src/test/resources/testData/findusage'
 
-    protected String getDestination() { return null }
-
-    protected String getFileType() { return 'xml' }
+    protected static String getFileType() { return 'xml' }
 
     @Override
     protected void setUp() {
@@ -21,7 +18,16 @@ class TestFindUsageInXml extends BaseOfbizPluginTestCase {
 
     @Override
     protected String getTestDataPath() {
-        return "src/test/resources/testData/findusage"
+        return BASE_TEST_DIR
+    }
+
+    private List<String> collectFilesWithUsages(String file) {
+        return myFixture.testFindUsagesUsingAction(file).collect { usage ->
+            if (usage instanceof UsageInfo2UsageAdapter) {
+                return usage.file?.name
+            }
+            return usage.location?.editor?.file?.name
+        }.findAll { it != null }
     }
 
     /**
@@ -33,7 +39,12 @@ class TestFindUsageInXml extends BaseOfbizPluginTestCase {
      */
     void testFindEntityUsage() {
         String file = "${this.getTestName(false)}.$fileType"
-        Collection<Usage> usages = myFixture.testFindUsagesUsingAction(file)
-        assert 'Wrong number of usages found', usages.size() == 3
+        List<String> fileNames = collectFilesWithUsages(file)
+
+        assert fileNames.any { fileName -> fileName == 'LambServices.groovy' }
+        assert fileNames.any { fileName -> fileName == 'LambScript.groovy' }
+        assert fileNames.any { fileName -> fileName == 'lamb-entitymodel.xml' }
+        assert !(fileNames.any { fileName -> fileName == 'FindEntityUsage.xml' })
     }
+
 }

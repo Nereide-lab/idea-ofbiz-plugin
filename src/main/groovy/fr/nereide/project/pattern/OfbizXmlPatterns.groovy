@@ -82,6 +82,7 @@ class OfbizXmlPatterns {
 
     public static final XmlAttributeValuePattern ENTITY_OR_VIEW_CALL = xmlAttributeValue()
             .withParent(xmlAttribute().withName('entity', 'entity-name', 'default-entity-name', 'rel-entity-name'))
+            .andNot(xmlAttributeValue().withParent(xmlAttribute('entity-name').withParent(xmlTag().withName('entity'))))
 
     public static final XmlAttributeValuePattern SERVICE_DEF_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(serviceLikeAttr()),
