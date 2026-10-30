@@ -27,16 +27,24 @@ import fr.nereide.dom.filedesc.CompoundFileDescription
 interface CompoundFile extends DomElement {
 
     @Namespace(CompoundFileDescription.FORM_NS)
-    interface FormBlocInCpd extends FormFile {}
+    interface FormBlocInCpd extends FormFile {
+
+    }
 
     @Namespace(CompoundFileDescription.SITE_CONF_NS)
-    interface ControllerBlocInCpd extends ControllerFile {}
+    interface ControllerBlocInCpd extends ControllerFile {
+
+    }
 
     @Namespace(CompoundFileDescription.MENU_NS)
-    interface MenuBlocInCpd extends MenuFile {}
+    interface MenuBlocInCpd extends MenuFile {
+
+    }
 
     @Namespace(CompoundFileDescription.SCREEN_NS)
-    interface ScreenBlocInCpd extends ScreenFile {}
+    interface ScreenBlocInCpd extends ScreenFile {
+
+    }
 
     @SubTag('forms')
     FormBlocInCpd getForms()

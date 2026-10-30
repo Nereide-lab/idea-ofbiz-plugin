@@ -36,6 +36,7 @@ class JavaMethodReference extends PsiReferenceBase<XmlElement> {
     }
 
     @Nullable
+    @Override
     PsiElement resolve() {
         return this.currentClass?.methods?.find { method -> method.name == this.value }
     }

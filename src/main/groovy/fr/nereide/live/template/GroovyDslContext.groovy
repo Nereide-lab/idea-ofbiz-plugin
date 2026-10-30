@@ -30,6 +30,7 @@ class GroovyDslContext extends TemplateContextType {
         super('Groovy')
     }
 
+    @Override
     boolean isInContext(TemplateActionContext tac) {
         PsiFile file = tac.file
         return (file instanceof GroovyFile) && (file as GroovyFile).script

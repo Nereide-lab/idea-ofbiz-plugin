@@ -17,7 +17,7 @@
 
 <idea-plugin>
     <id>org.apache.ofbiz.OFBizIDEAInteg</id>
-    <name>OFBiz IDEA Integration</name>
+    <name>OFBiz Integration</name>
     <vendor email="github@nereide.fr" url="https://www.nereide.fr/">Néréide</vendor>
 
     <depends>com.intellij.modules.platform</depends>
