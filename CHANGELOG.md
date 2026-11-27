@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+### Changed
+- [#NA] Updated IntelliJ Platform to 2026.3 and the IntelliJ Platform Gradle Plugin to 2.20.1
+- [#NA] Project is now built with Java 25, minimum supported IDE build is now 262
+- [#NA] Updated Gradle to 9.9.2
+
 ## [1.7.16]
 ### Added
 - [#44] adds an inspection for calls to cache on query count.

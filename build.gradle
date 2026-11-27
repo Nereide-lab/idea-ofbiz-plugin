@@ -25,7 +25,7 @@ import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 //   BUILD
 //============================================
 plugins {
-    id 'org.jetbrains.intellij.platform' version '2.19.0'
+    id 'org.jetbrains.intellij.platform' version '2.20.1'
     id 'groovy'
     id 'java'
     id 'org.jetbrains.changelog' version '2.5.0'
@@ -41,8 +41,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea('2026.1')
-        // rollbacking IJ version for now (see https://youtrack.jetbrains.com/issue/IDEA-366433/Duplicate-content-root-and-file-not-treated-as-source)
+        intellijIdea('2026.3')
         bundledPlugins('com.intellij.java', 'org.intellij.groovy')
         pluginVerifier()
         zipSigner()
@@ -60,8 +59,8 @@ dependencies {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 buildPlugin {
