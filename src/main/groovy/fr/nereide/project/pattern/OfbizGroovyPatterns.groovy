@@ -31,12 +31,13 @@ import org.jetbrains.plugins.groovy.lang.psi.api.statements.expressions.GrRefere
 import org.jetbrains.plugins.groovy.lang.psi.api.statements.expressions.literals.GrLiteral
 import org.jetbrains.plugins.groovy.lang.psi.patterns.GroovyPatterns
 
+/* codenarc-disable DuplicateStringLiteral */
+
 /**
  * Psi patterns for groovy structures in plugin
  */
 class OfbizGroovyPatterns {
 
-    /* codenarc-disable DuplicateStringLiteral */
     //============================================
     //       PATTERNS
     //============================================
@@ -154,7 +155,6 @@ class OfbizGroovyPatterns {
             psiElement().withText(string().contains('stream'))
     )
 
-    /* codenarc-enable DuplicateStringLiteral */
     //============================================
     //       UTILITY METHODS
     //============================================

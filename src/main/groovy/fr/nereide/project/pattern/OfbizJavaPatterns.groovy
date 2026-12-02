@@ -37,12 +37,13 @@ import com.intellij.patterns.PsiElementPattern
 import com.intellij.patterns.PsiJavaPatterns
 import com.intellij.psi.PsiLiteralExpression
 
+/* codenarc-disable DuplicateStringLiteral */
+
 /**
  * Psi patterns for java structures in plugin
  */
 class OfbizJavaPatterns {
 
-    /* codenarc-disable DuplicateStringLiteral */
     //============================================
     //       PATTERNS
     //============================================
@@ -144,7 +145,6 @@ class OfbizJavaPatterns {
     public static final PsiElementPattern ENTITY_CALL_COMPL = psiElement()
             .inside(ENTITY_CALL)
 
-    /* codenarc-enable DuplicateStringLiteral */
     //============================================
     //       UTILITY METHODS
     //============================================
