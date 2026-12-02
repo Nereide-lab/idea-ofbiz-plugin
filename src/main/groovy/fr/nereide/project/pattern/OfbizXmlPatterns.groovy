@@ -83,6 +83,24 @@ class OfbizXmlPatterns {
     public static final XmlAttributeValuePattern ENTITY_OR_VIEW_CALL = xmlAttributeValue()
             .withParent(xmlAttribute().withName('entity', 'entity-name', 'default-entity-name', 'rel-entity-name'))
 
+    /* codenarc-disable DuplicateStringLiteral */
+    /**
+     * entity-name value of an entity or view-entity tag: the definition of the entity. An extend-entity
+     * references the entity it extends, so it is a usage, not a definition.
+     */
+    public static final XmlAttributeValuePattern ENTITY_OR_VIEW_DEFINITION = xmlAttributeValue()
+            .withParent(xmlAttribute().withName('entity-name')
+                    .withParent(xmlTag().withName('entity', 'view-entity')))
+
+    /**
+     * ENTITY_OR_VIEW_CALL minus the definitions: a definition is a declaration, it carries no reference to
+     * itself. Without this, the ctrl+click on an entity name would navigate to the name itself instead of
+     * showing its usages.
+     */
+    public static final XmlAttributeValuePattern ENTITY_OR_VIEW_REFERENCE =
+            ENTITY_OR_VIEW_CALL.andNot(ENTITY_OR_VIEW_DEFINITION)
+    /* codenarc-enable DuplicateStringLiteral */
+
     public static final XmlAttributeValuePattern SERVICE_DEF_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(serviceLikeAttr()),
             xmlAttributeValue().withParent(invokeAttr().withParent(eventTag().withChild(serviceTypeAttrValue()))),

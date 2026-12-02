@@ -1,0 +1,86 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * 'License'); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * 'AS IS' BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+package fr.nereide.test.usages
+
+import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.psi.xml.XmlAttributeValue
+import com.intellij.psi.xml.XmlTag
+import fr.nereide.project.OfbizProjectHelper
+import fr.nereide.test.BaseOfbizPluginTestCase
+import org.junit.Ignore
+
+/**
+ * Base class for the entity usages tests
+ */
+@Ignore('Setup class, No tests here')
+class BaseUsageTestCase extends BaseOfbizPluginTestCase {
+
+    protected static final String ENTITY_MODEL = 'testComponent/entitydef/entitymodel.xml'
+    protected static final String WIDGET_FILE = 'testComponent/widget/FooForms.xml'
+    protected static final String GROOVY_FILE = 'testComponent/groovyScripts/FooScript.groovy'
+    protected static final String JAVA_FILE = 'testComponent/script/org/ofbiz/FooEvents.java'
+
+    @Override
+    protected String getTestDataPath() {
+        return 'src/test/resources/testData/usages'
+    }
+
+    @Override
+    protected void setUp() {
+        super.setUp()
+        myFixture.copyDirectoryToProject('assets', '')
+    }
+
+    /**
+     * Moves the caret on the first occurrence of the given text in the current file
+     */
+    protected void moveCaretTo(String text) {
+        /* codenarc-disable UnnecessaryGetter */
+        int offset = myFixture.file.text.indexOf(text)
+        /* codenarc-enable UnnecessaryGetter */
+        assert offset > 0 : "Text $text not found in ${myFixture.file.name}"
+        myFixture.editor.caretModel.moveToOffset(offset)
+    }
+
+    /**
+     * Moves the caret on the second character of the value of the first occurrence of the given attribute
+     */
+    protected void moveCaretIntoValue(String attributeText) {
+        /* codenarc-disable UnnecessaryGetter */
+        int offset = myFixture.file.text.indexOf(attributeText)
+        /* codenarc-enable UnnecessaryGetter */
+        assert offset > 0 : "Text $attributeText not found in ${myFixture.file.name}"
+        // the first character after the opening quote: the value is not quoted empty in the test files
+        myFixture.editor.caretModel.moveToOffset(offset + attributeText.indexOf('"') + 2)
+    }
+
+    /**
+     * @return the entity-name attribute value of the definition of the given entity
+     */
+    protected XmlAttributeValue definitionOf(String entityName) {
+        return OfbizProjectHelper.getInstance(project).getEntity(entityName).entityName.xmlAttributeValue
+    }
+
+    /**
+     * @return the entity tag defining the given entity in the current file
+     */
+    protected XmlTag entityTagOf(String entityName) {
+        return PsiTreeUtil.findChildrenOfType(myFixture.file, XmlTag)
+                .find { XmlTag tag -> tag.getAttributeValue('entity-name') == entityName }
+    }
+
+}
