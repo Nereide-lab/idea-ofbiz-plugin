@@ -17,17 +17,13 @@
 package fr.nereide.test.usages
 
 import com.intellij.codeInsight.TargetElementUtil
-import com.intellij.codeInsight.navigation.actions.GotoDeclarationOrUsageHandler2
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationOrUsageHandler2.GTDUOutcome
 import com.intellij.find.FindManager
 import com.intellij.find.findUsages.FindUsagesHandler
 import com.intellij.find.findUsages.FindUsagesHandlerFactory.OperationMode
 import com.intellij.find.findUsages.FindUsagesOptions
 import com.intellij.find.impl.FindManagerBase
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiReference
-import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.psi.xml.XmlAttribute
 import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlTag
 import com.intellij.usageView.UsageInfo
@@ -35,8 +31,7 @@ import com.intellij.usages.UsageTarget
 import com.intellij.usages.UsageTargetUtil
 import com.intellij.util.Processor
 import fr.nereide.reference.common.EntityReference
-import fr.nereide.reference.common.provider.EntityDefinitionDeclarationProvider
-import fr.nereide.usage.EntityUsageTargetProvider
+import fr.nereide.usage.OfbizNameUsageTargetProvider
 
 /**
  * Find usages and ctrl+click on entity names: one entity defined in an entitymodel, used twice in a widget
@@ -69,6 +64,17 @@ class TestEntityUsages extends BaseUsageTestCase {
      * A definition is a declaration, it carries no reference: a reference resolving to itself would make
      * ctrl+click navigate instead of showing the usages.
      */
+    /**
+     * The searched name is the definition itself, and only it: a target reduced to the caret offset would
+     * describe the usages with a single letter.
+     */
+    void testTheEntityNameIsTheWholeTarget() {
+        myFixture.configureByFile(ENTITY_MODEL)
+        moveCaretTo(FOO)
+        assertTheOnlyTargetIs(definitionOf(FOO))
+        assertTheDeclarationCoversTheName(definitionOf(FOO))
+    }
+
     void testTheEntityNameCarriesNoReference() {
         myFixture.configureByFile(ENTITY_MODEL)
         moveCaretTo(FOO)
@@ -76,26 +82,17 @@ class TestEntityUsages extends BaseUsageTestCase {
     }
 
     /**
-     * The name is declared, which is what makes the platform take its "show usages" branch. The declaration
-     * only exists on the name itself: a declaration answering for the whole entity tag would open the usages
-     * popup on every ctrl+click inside the entity.
+     * The name is declared, which is what makes the platform take its "show usages" branch, and it is
+     * declared on the name itself: a declaration covering the whole entity tag would open the usages popup
+     * on every ctrl+click inside the entity.
      */
-    void testTheEntityNameIsTheOnlyDeclarationOfTheEntity() {
+    void testTheEntityNameIsTheOnlyDeclaration() {
         myFixture.configureByFile(ENTITY_MODEL)
         moveCaretTo(FOO)
-        PsiElement token = myFixture.file.findElementAt(myFixture.caretOffset)
-        XmlAttributeValue value = PsiTreeUtil.getParentOfType(token, XmlAttributeValue)
-        XmlAttribute attribute = PsiTreeUtil.getParentOfType(token, XmlAttribute)
-        XmlTag tag = PsiTreeUtil.getParentOfType(token, XmlTag)
-        EntityDefinitionDeclarationProvider provider = new EntityDefinitionDeclarationProvider()
-
-        [token, value, attribute, tag].each { PsiElement element ->
-            int offset = myFixture.caretOffset - element.textRange.startOffset
-            assert provider.getDeclarations(element, offset).size() == 1 :
-                    "${element.class.simpleName} must declare the entity name"
-        }
-        assertDeclarationIsAbsentOn(provider, tag.textRange.startOffset + 1, 'the entity tag name')
-        assertDeclarationIsAbsentOn(provider, tag.getAttribute('entity-name').textRange.startOffset + 1,
+        assertTheDeclarationCoversTheName(definitionOf(FOO))
+        XmlTag tag = entityTagOf(FOO)
+        assertNoDeclarationOn(tag.textRange.startOffset + 1, 'the entity tag name')
+        assertNoDeclarationOn(tag.getAttribute('entity-name').textRange.startOffset + 1,
                 'the entity-name attribute name')
     }
 
@@ -164,7 +161,8 @@ class TestEntityUsages extends BaseUsageTestCase {
         myFixture.configureByFile(ENTITY_MODEL)
         XmlTag entityTag = entityTagOf(FOO)
         myFixture.editor.caretModel.moveToOffset(entityTag.textRange.startOffset + 1)
-        assert new EntityUsageTargetProvider().getTargets(myFixture.editor, myFixture.file) == UsageTarget.EMPTY_ARRAY
+        UsageTarget[] targets = new OfbizNameUsageTargetProvider().getTargets(myFixture.editor, myFixture.file)
+        assert targets == UsageTarget.EMPTY_ARRAY
     }
 
     /**
@@ -199,15 +197,15 @@ class TestEntityUsages extends BaseUsageTestCase {
      * The plugin only answers on the entity name: elsewhere in the entity body the caret keeps the
      * declaration and the usage target it has without the plugin (the dom one of the field, for instance).
      */
+    /**
+     * The plugin only answers on the entity name: elsewhere in the entity body the caret keeps the usage
+     * target it has without the plugin.
+     */
     void testThePluginAnswersOnTheEntityNameOnly() {
         myFixture.configureByFile(ENTITY_MODEL)
-        EntityDefinitionDeclarationProvider provider = new EntityDefinitionDeclarationProvider()
         ['rel-entity-name="GeoType"', 'name="geoId"'].each { String text ->
             moveCaretIntoValue(text)
-            PsiElement leaf = myFixture.file.findElementAt(myFixture.caretOffset)
-            assert provider.getDeclarations(leaf, myFixture.caretOffset - leaf.textRange.startOffset).empty :
-                    "no declaration is expected on $text"
-            UsageTarget[] targets = new EntityUsageTargetProvider().getTargets(myFixture.editor, myFixture.file)
+            UsageTarget[] targets = new OfbizNameUsageTargetProvider().getTargets(myFixture.editor, myFixture.file)
             assert targets == UsageTarget.EMPTY_ARRAY : "no usage target is expected on $text"
         }
     }
@@ -226,26 +224,6 @@ class TestEntityUsages extends BaseUsageTestCase {
             assert reference.resolve().isEquivalentTo(definitionOf(FOO)) :
                     "$path: the usage must resolve to the definition"
         }
-    }
-
-    private void assertDeclarationIsAbsentOn(EntityDefinitionDeclarationProvider provider, int offset,
-                                             String position) {
-        PsiElement element = myFixture.file.findElementAt(offset)
-        assert provider.getDeclarations(element, offset - element.textRange.startOffset).empty :
-                "no declaration is expected on $position"
-    }
-
-    private PsiReference referenceAtCaret() {
-        /* codenarc-disable UnnecessaryGetter */
-        return myFixture.getReferenceAtCaretPositionWithAssertion()
-        /* codenarc-enable UnnecessaryGetter */
-    }
-
-    private GTDUOutcome gtduOutcome() {
-        /* codenarc-disable UnnecessaryGetter */
-        return GotoDeclarationOrUsageHandler2.testGTDUOutcomeInNonBlockingReadAction(
-                myFixture.editor, myFixture.file, myFixture.caretOffset)
-        /* codenarc-enable UnnecessaryGetter */
     }
 
 }

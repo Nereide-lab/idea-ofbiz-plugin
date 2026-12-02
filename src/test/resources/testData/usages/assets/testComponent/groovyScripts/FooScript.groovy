@@ -20,3 +20,7 @@ def foo = from('FooEntity').where('foo', 'bar').queryList()
 def bar() {
     def baz = makeValue("FooEntity", null)
 }
+
+def baz() {
+    runService('fooService', [:])
+}

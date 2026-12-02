@@ -16,6 +16,18 @@
  */
 package fr.nereide.test.usages
 
+import com.intellij.codeInsight.navigation.actions.GotoDeclarationOrUsageHandler2
+import com.intellij.codeInsight.navigation.actions.GotoDeclarationOrUsageHandler2.GTDUOutcome
+import com.intellij.ide.DataManager
+import com.intellij.model.Symbol
+import com.intellij.model.psi.PsiSymbolDeclaration
+import com.intellij.model.psi.PsiSymbolService
+import com.intellij.model.psi.impl.Declarations
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.DataContext
+import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiReference
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlTag
@@ -33,6 +45,9 @@ class BaseUsageTestCase extends BaseOfbizPluginTestCase {
     protected static final String WIDGET_FILE = 'testComponent/widget/FooForms.xml'
     protected static final String GROOVY_FILE = 'testComponent/groovyScripts/FooScript.groovy'
     protected static final String JAVA_FILE = 'testComponent/script/org/ofbiz/FooEvents.java'
+    protected static final String SERVICE_DEF = 'testComponent/servicedef/services.xml'
+    protected static final String SCREEN_FILE = 'testComponent/widget/FooScreens.xml'
+    protected static final String CONTROLLER_FILE = 'testComponent/webapp/testComponent/WEB-INF/controller.xml'
 
     @Override
     protected String getTestDataPath() {
@@ -76,11 +91,83 @@ class BaseUsageTestCase extends BaseOfbizPluginTestCase {
     }
 
     /**
+     * @return the name attribute value of the definition of the given service
+     */
+    protected XmlAttributeValue serviceDefinitionOf(String serviceName) {
+        return OfbizProjectHelper.getInstance(project).getService(serviceName).name.xmlAttributeValue
+    }
+
+    /**
      * @return the entity tag defining the given entity in the current file
      */
     protected XmlTag entityTagOf(String entityName) {
         return PsiTreeUtil.findChildrenOfType(myFixture.file, XmlTag)
                 .find { XmlTag tag -> tag.getAttributeValue('entity-name') == entityName }
+    }
+
+    /**
+     * @return the branch the ctrl+click takes at the caret: GTDUOutcome.SU for the usages popup
+     */
+    protected GTDUOutcome gtduOutcome() {
+        /* codenarc-disable UnnecessaryGetter */
+        return GotoDeclarationOrUsageHandler2.testGTDUOutcomeInNonBlockingReadAction(
+                myFixture.editor, myFixture.file, myFixture.caretOffset)
+        /* codenarc-enable UnnecessaryGetter */
+    }
+
+    /**
+     * @return the reference the platform finds at the caret
+     */
+    protected PsiReference referenceAtCaret() {
+        /* codenarc-disable UnnecessaryGetter */
+        return myFixture.getReferenceAtCaretPositionWithAssertion()
+        /* codenarc-enable UnnecessaryGetter */
+    }
+
+    /**
+     * Asserts the platform sees the given name definition as its one and only target at the caret: several
+     * targets would make it ask which one to search the usages of.
+     */
+    protected void assertTheOnlyTargetIs(XmlAttributeValue definition) {
+        Collection<Symbol> symbols = symbolsAtCaret()
+        assert symbols.size() == 1 : "expected one target but got ${symbols.size()}"
+        assert PsiSymbolService.instance.extractElementFromSymbol(symbols.first())
+                .navigationElement.isEquivalentTo(definition)
+    }
+
+    /**
+     * Asserts the declaration the platform keeps at the caret covers the whole name and not only the caret
+     * offset: it describes the searched name, in the usages popup and in the ctrl+hover highlight.
+     */
+    protected void assertTheDeclarationCoversTheName(XmlAttributeValue definition) {
+        PsiElement element = myFixture.file.findElementAt(myFixture.caretOffset)
+        Collection<PsiSymbolDeclaration> declarations =
+                Declarations.allDeclarationsInElement(element)
+        assert declarations.size() == 1 : "expected one declaration but got ${declarations.size()}"
+        TextRange range = declarations.first().rangeInDeclaringElement
+        assert range.substring(element.text) == definition.value :
+                "the declaration must cover '${definition.value}' but covers '${range.substring(element.text)}'"
+    }
+
+    private Collection<Symbol> symbolsAtCaret() {
+        /* codenarc-disable UnnecessaryGetter */
+        DataContext dataContext = DataManager.getInstance().getDataContext(myFixture.editor.component)
+        /* codenarc-enable UnnecessaryGetter */
+        return dataContext.getData(CommonDataKeys.SYMBOLS) ?: []
+    }
+
+    /**
+     * Asserts the platform declares nothing at the given position: a declaration there would turn the
+     * ctrl+click into a usages popup instead of the default navigation.
+     */
+    protected void assertNoDeclarationOn(int offset, String position) {
+        PsiElement element = myFixture.file.findElementAt(offset)
+        int offsetInElement = offset - element.textRange.startOffset
+        Collection<PsiSymbolDeclaration> declarations = Declarations.allDeclarationsInElement(element)
+                .findAll { PsiSymbolDeclaration declaration ->
+                    declaration.rangeInDeclaringElement.containsOffset(offsetInElement)
+                }
+        assert declarations.empty : "no declaration is expected on $position"
     }
 
 }

@@ -25,15 +25,15 @@ import org.jetbrains.annotations.NotNull
 
 /**
  * Part of the OFBiz plugin reference and navigation system.
- * Answers the references searches running on an entity definition: the usages view, the usages popup and
- * the highlighting of the usages.
+ * Answers the references searches running on an entity, view-entity or service definition: the usages view,
+ * the usages popup and the highlighting of the usages.
  *
  * The platform cannot search an xml attribute value by itself, it only searches the references of a named
- * element or of a file, so an entity definition has no reference searcher without this one.
+ * element or of a file, so a name definition has no reference searcher without this one.
  */
-class EntityUsageSearcher extends QueryExecutorBase<PsiReference, ReferencesSearch.SearchParameters> {
+class OfbizNameUsageSearcher extends QueryExecutorBase<PsiReference, ReferencesSearch.SearchParameters> {
 
-    EntityUsageSearcher() {
+    OfbizNameUsageSearcher() {
         // references search gives the read action
         super(true)
     }
@@ -41,9 +41,12 @@ class EntityUsageSearcher extends QueryExecutorBase<PsiReference, ReferencesSear
     @Override
     void processQuery(@NotNull ReferencesSearch.SearchParameters parameters,
                       @NotNull Processor<? super PsiReference> consumer) {
-        XmlAttributeValue definition = EntityUsageSearch.definition(parameters.elementToSearch)
-        if (definition == null) return
-        EntityUsageSearch.forEachUsage(definition, parameters.effectiveSearchScope, consumer)
+        for (OfbizNameSearch search : OfbizNameSearch.ALL) {
+            XmlAttributeValue definition = search.definition(parameters.elementToSearch)
+            if (definition == null) continue
+            search.forEachUsage(definition, parameters.effectiveSearchScope, consumer)
+            return
+        }
     }
 
 }

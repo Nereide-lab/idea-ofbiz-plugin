@@ -18,10 +18,15 @@
 package org.ofbiz;
 
 import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.service.LocalDispatcher;
 
 public class FooEvents {
 
     public void myEvent() {
         var foo = Delegator.findOne("FooEntity", null, null);
+    }
+
+    public void myServiceCall(LocalDispatcher dispatcher) {
+        dispatcher.runSync("fooService", null);
     }
 }

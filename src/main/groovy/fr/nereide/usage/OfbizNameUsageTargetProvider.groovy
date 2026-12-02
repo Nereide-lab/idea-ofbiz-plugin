@@ -28,21 +28,21 @@ import org.jetbrains.annotations.NotNull
 
 /**
  * Part of the OFBiz plugin reference and navigation system.
- * Gives the Find Usages and Show Usages actions the entity definition as their target: those actions look
- * for a reference at the caret, and an entity name has none (it is a declaration), so without this they
- * would find nothing to search the usages of.
+ * Gives the Find Usages and Show Usages actions an entity, view-entity or service definition as their
+ * target: those actions look for a reference at the caret, and such a name has none (it is a declaration),
+ * so without this they would find nothing to search the usages of.
  */
-class EntityUsageTargetProvider implements UsageTargetProvider {
+class OfbizNameUsageTargetProvider implements UsageTargetProvider {
 
     @Override
     UsageTarget[] getTargets(@NotNull Editor editor, @NotNull PsiFile file) {
-        XmlAttributeValue definition = EntityUsageSearch.definitionAt(file, editor.caretModel.offset)
+        XmlAttributeValue definition = OfbizNameSearch.definitionAtCaret(file, editor.caretModel.offset)
         if (definition == null) return UsageTarget.EMPTY_ARRAY
         return [new PsiElement2UsageTargetAdapter(definition, usageOptions(definition.project), true)] as UsageTarget[]
     }
 
     /**
-     * The default options search the text occurrences only, and an entity has none: its usages are references.
+     * The default options search the text occurrences only, and a name has none: its usages are references.
      */
     private static FindUsagesOptions usageOptions(Project project) {
         FindUsagesOptions options = new FindUsagesOptions(project)

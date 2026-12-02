@@ -110,6 +110,23 @@ class OfbizXmlPatterns {
                     invokeTag().withParent(groupTag().withParent(serviceTag().withChild(groupEngineAttrValue())))))
     )
 
+    /* codenarc-disable DuplicateStringLiteral */
+    /**
+     * name value of a service tag of a servicedef file: the definition of the service
+     */
+    public static final XmlAttributeValuePattern SERVICE_DEFINITION = xmlAttributeValue()
+            .withParent(xmlAttribute().withName(NAME)
+                    .withParent(xmlTag().withName(SERVICE).withParent(xmlTag().withName('services'))))
+
+    /**
+     * SERVICE_DEF_CALL minus the definitions: a definition is a declaration, it carries no reference to
+     * itself. Without this, the ctrl+click on a service name would navigate to the name itself instead of
+     * showing its usages.
+     */
+    public static final XmlAttributeValuePattern SERVICE_DEF_REFERENCE =
+            SERVICE_DEF_CALL.andNot(SERVICE_DEFINITION)
+    /* codenarc-enable DuplicateStringLiteral */
+
     public static final XmlAttributeValuePattern JAVA_EVENT_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(invokeAttr().withParent(eventTag().withChild(javaTypeAttrValue()))),
             xmlAttributeValue().withParent(invokeAttr().withParent(eventTagInSiteConfNs()
