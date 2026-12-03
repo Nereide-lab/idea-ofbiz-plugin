@@ -47,6 +47,12 @@
         <psi.referenceContributor language="JAVA" implementation="fr.nereide.reference.contributor.JavaReferenceContributor"/>
         <psi.referenceContributor language="Groovy" implementation="fr.nereide.reference.contributor.GroovyReferenceContributor"/>
 
+        <!-- Find usages on entity and service names: the name is declared by the dom model, the handler searches
+             the references of the name rather than the ones of the attribute it is written in -->
+        <findUsagesHandlerFactory implementation="fr.nereide.usage.OfbizNameFindUsagesHandlerFactory" order="first"/>
+        <referencesSearch implementation="fr.nereide.usage.OfbizNameUsageSearcher"/>
+        <usageTargetProvider implementation="fr.nereide.usage.OfbizNameUsageTargetProvider" order="first"/>
+
         <!-- Documentation -->
         <documentationProvider implementation="fr.nereide.documentation.OfbizElementResolverForDocumentationProvider" order="first"/>
         <lang.documentationProvider language="XML" implementationClass="fr.nereide.documentation.OfbizXmlDocumentationProvider"/>

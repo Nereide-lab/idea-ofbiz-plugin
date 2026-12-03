@@ -38,27 +38,12 @@ import com.intellij.patterns.XmlAttributeValuePattern
 import com.intellij.patterns.XmlFilePattern
 import com.intellij.patterns.XmlTagPattern
 
+/* codenarc-disable DuplicateStringLiteral */
+
 /**
  * Psi patterns for xml structures in plugin
  */
 class OfbizXmlPatterns {
-
-    public static final String NAME = 'name'
-    public static final String SERVICE = 'service'
-    public static final String ALIAS = 'alias'
-    public static final String ENT_ALIAS = 'entity-alias'
-    public static final String ENGINE = 'engine'
-    public static final String V_LINK = 'view-link'
-    public static final String SCREEN = 'screen'
-    public static final String TYPE = 'type'
-    public static final String JAVA = 'java'
-    public static final String LOCATION = 'location'
-    public static final String FORM = 'form'
-    public static final String GROUP = 'group'
-    public static final String PAGE = 'page'
-    public static final String INVOKE = 'invoke'
-    public static final String DYNAMIC_START = '${'
-    public static final String VALUE = 'value'
 
     //============================================
     //       PATTERNS
@@ -83,6 +68,17 @@ class OfbizXmlPatterns {
     public static final XmlAttributeValuePattern ENTITY_OR_VIEW_CALL = xmlAttributeValue()
             .withParent(xmlAttribute().withName('entity', 'entity-name', 'default-entity-name', 'rel-entity-name'))
 
+    /**
+     * entity-name value of an entity or view-entity tag: the definition of the entity. An extend-entity
+     * references the entity it extends, so it is a usage, not a definition.
+     */
+    public static final XmlAttributeValuePattern ENTITY_OR_VIEW_DEFINITION = xmlAttributeValue()
+            .withParent(xmlAttribute().withName('entity-name')
+                    .withParent(xmlTag().withName('entity', 'view-entity')))
+
+    public static final XmlAttributeValuePattern ENTITY_OR_VIEW_REFERENCE =
+            ENTITY_OR_VIEW_CALL.andNot(ENTITY_OR_VIEW_DEFINITION)
+
     public static final XmlAttributeValuePattern SERVICE_DEF_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(serviceLikeAttr()),
             xmlAttributeValue().withParent(invokeAttr().withParent(eventTag().withChild(serviceTypeAttrValue()))),
@@ -91,6 +87,12 @@ class OfbizXmlPatterns {
             xmlAttributeValue().withParent(nameAttr().withParent(
                     invokeTag().withParent(groupTag().withParent(serviceTag().withChild(groupEngineAttrValue())))))
     )
+
+    public static final XmlAttributeValuePattern SERVICE_DEFINITION = xmlAttributeValue()
+            .withParent(xmlAttribute().withName('name')
+                    .withParent(xmlTag().withName('service').withParent(xmlTag().withName('services'))))
+
+    public static final XmlAttributeValuePattern SERVICE_DEF_REFERENCE = SERVICE_DEF_CALL.andNot(SERVICE_DEFINITION)
 
     public static final XmlAttributeValuePattern JAVA_EVENT_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(invokeAttr().withParent(eventTag().withChild(javaTypeAttrValue()))),
@@ -128,11 +130,11 @@ class OfbizXmlPatterns {
     public static final XmlAttributeValuePattern FILE_CALL = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(
                     xmlAttribute().withName('entity-xml-url', 'xml-resource', 'extends-resource',
-                            'resourceValue', 'resource', 'template', PAGE, LOCATION, 'image-location',
+                            'resourceValue', 'resource', 'template', 'page', 'location', 'image-location',
                             'component-location', 'fallback-location', 'default-fallback-location',
                             'default-location', 'path')
             ).andNot(dynamicElement()),
-            xmlAttributeValue().withParent(xmlAttribute().withName(VALUE)
+            xmlAttributeValue().withParent(xmlAttribute().withName('value')
                     .withParent(xmlTag().withName('property'))
             ).andNot(dynamicElement())
     )
@@ -160,7 +162,7 @@ class OfbizXmlPatterns {
     )
 
     public static final XmlAttributeValuePattern SERVICE_ENGINE_CALL = xmlAttributeValue().andOr(
-            xmlAttributeValue().withParent(xmlAttribute().withName(ENGINE).withParent(xmlTag().withName(SERVICE)))
+            xmlAttributeValue().withParent(xmlAttribute().withName('engine').withParent(xmlTag().withName('service')))
     )
 
     public static final XmlAttributeValuePattern ENTITY_FIELD_CALL = xmlAttributeValue().andOr(
@@ -187,41 +189,41 @@ class OfbizXmlPatterns {
 
     public static final XmlAttributeValuePattern FORM_NAME_IN_DEFINITION = xmlAttributeValue().andOr(
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName(FORM))),
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName('form'))),
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName("${FORM_NS_PREFIX}form")
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName("${FORM_NS_PREFIX}form")
                             .withNamespace(FORM_NS_URL))),
     )
 
     public static final XmlAttributeValuePattern MENU_NAME_IN_DEFINITION = xmlAttributeValue().andOr(
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName('menu'))),
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName('menu'))),
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName("${MENU_NS_PREFIX}menu")
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName("${MENU_NS_PREFIX}menu")
                             .withNamespace(MENU_NS_URL))),
     )
 
     public static final XmlAttributeValuePattern SCREEN_NAME_IN_DEFINITION = xmlAttributeValue().andOr(
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName(SCREEN))),
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName('screen'))),
             xmlAttributeValue()
-                    .withParent(xmlAttribute(NAME).withParent(xmlTag().withName("${SCREEN_NS_PREFIX}screen")
+                    .withParent(xmlAttribute('name').withParent(xmlTag().withName("${SCREEN_NS_PREFIX}screen")
                             .withNamespace(SCREEN_NS_URL))),
     )
     public static final XmlAttributeValuePattern URI_IN_REQUEST_DEFINITION = xmlAttributeValue()
             .withParent(xmlAttribute('uri').withParent(xmlTag().withName('request-map')))
 
     public static final XmlAttributeValuePattern ENTITY_ALIAS_IN_ALIAS_ALL = xmlAttributeValue()
-            .withParent(xmlAttribute(ENT_ALIAS).withParent(xmlTag().withName('alias-all')))
+            .withParent(xmlAttribute('entity-alias').withParent(xmlTag().withName('alias-all')))
 
     public static final XmlAttributeValuePattern ENTITY_ALIAS_IN_ALIAS = xmlAttributeValue()
-            .withParent(xmlAttribute(ENT_ALIAS).withParent(xmlTag().withName(ALIAS)))
+            .withParent(xmlAttribute('entity-alias').withParent(xmlTag().withName('alias')))
 
     public static final XmlAttributeValuePattern ENTITY_ALIAS_IN_VIEW_LINK = xmlAttributeValue()
-            .withParent(xmlAttribute(ENT_ALIAS).withParent(xmlTag().withName(V_LINK)))
+            .withParent(xmlAttribute('entity-alias').withParent(xmlTag().withName('view-link')))
 
     public static final XmlAttributeValuePattern REL_ENTITY_ALIAS_IN_VIEW_LINK = xmlAttributeValue()
-            .withParent(xmlAttribute('rel-entity-alias').withParent(xmlTag().withName(V_LINK)))
+            .withParent(xmlAttribute('rel-entity-alias').withParent(xmlTag().withName('view-link')))
 
     public static final XmlAttributeValuePattern SECTION_ATTR_IN_SCREEN_WITH_DECORATOR = xmlAttributeValue().andOr(
             xmlAttributeValue().withParent(nameAttr().withParent(decoratorSectionTag())),
@@ -249,21 +251,21 @@ class OfbizXmlPatterns {
 
     static XmlFilePattern.Capture entityEngineXmlFile() { return xmlFile().withRootTag(entityEngineXmlTag()) }
 
-    static XmlAttributePattern pageAttr() { return makeAttrPattern(PAGE) }
+    static XmlAttributePattern pageAttr() { return makeAttrPattern('page') }
 
     static XmlAttributePattern navigationMenuNameAttr() { return makeAttrPattern('navigation-menu-name') }
 
     static XmlAttributePattern extendsAttr() { return makeAttrPattern('extends') }
 
-    static XmlAttributePattern valueAttr() { return makeAttrPattern(VALUE) }
+    static XmlAttributePattern valueAttr() { return makeAttrPattern('value') }
 
     static XmlAttributePattern targetAttr() { return makeAttrPattern('target') }
 
     static XmlAttributePattern targetFormNameAttr() { return makeAttrPattern('target-form-name') }
 
-    static XmlAttributePattern nameAttr() { return makeAttrPattern(NAME) }
+    static XmlAttributePattern nameAttr() { return makeAttrPattern('name') }
 
-    static XmlAttributePattern invokeAttr() { return makeAttrPattern(INVOKE) }
+    static XmlAttributePattern invokeAttr() { return makeAttrPattern('invoke') }
 
     static XmlAttributePattern fieldAttr() { return xmlAttribute('field') }
 
@@ -272,24 +274,24 @@ class OfbizXmlPatterns {
     static XmlAttributePattern relFieldNameAttr() { return xmlAttribute('rel-field-name') }
 
     static XmlAttributePattern serviceLikeAttr() {
-        return xmlAttribute().withName(SERVICE, 'service-name', 'serviceName')
+        return xmlAttribute().withName('service', 'service-name', 'serviceName')
     }
 
-    static XmlAttributePattern groovyEngineAttrValue() { return makeAttrAndValPattern(ENGINE, 'groovy') }
+    static XmlAttributePattern groovyEngineAttrValue() { return makeAttrAndValPattern('engine', 'groovy') }
 
-    static XmlAttributePattern groupEngineAttrValue() { return makeAttrAndValPattern(ENGINE, GROUP) }
+    static XmlAttributePattern groupEngineAttrValue() { return makeAttrAndValPattern('engine', 'group') }
 
-    static XmlAttributePattern javaEngineAttrValue() { return makeAttrAndValPattern(ENGINE, JAVA) }
+    static XmlAttributePattern javaEngineAttrValue() { return makeAttrAndValPattern('engine', 'java') }
 
-    static XmlAttributePattern typeScreenAttrValue() { return makeAttrAndValPattern(TYPE, SCREEN) }
+    static XmlAttributePattern typeScreenAttrValue() { return makeAttrAndValPattern('type', 'screen') }
 
-    static XmlAttributePattern javaTypeAttrValue() { return makeAttrAndValPattern(TYPE, JAVA) }
+    static XmlAttributePattern javaTypeAttrValue() { return makeAttrAndValPattern('type', 'java') }
 
-    static XmlAttributePattern serviceTypeAttrValue() { return makeAttrAndValPattern(TYPE, SERVICE) }
+    static XmlAttributePattern serviceTypeAttrValue() { return makeAttrAndValPattern('type', 'service') }
 
     static Capture decoratorScreenTag() {
         return makeTagPatternWithNotCond('decorator-screen',
-                xmlTag().withChild(xmlAttribute(LOCATION).withValue(string().contains(DYNAMIC_START))))
+                xmlTag().withChild(xmlAttribute('location').withValue(string().contains('${'))))
     }
 
     static Capture viewMapTag() { return makeTagPattern('view-map') }
@@ -320,7 +322,7 @@ class OfbizXmlPatterns {
 
     static Capture keyMapTag() { return xmlTag().withName('key-map') }
 
-    static Capture viewLinkTag() { return xmlTag().withName(V_LINK) }
+    static Capture viewLinkTag() { return xmlTag().withName('view-link') }
 
     static Capture gridTag() { return makeTagPattern('grid') }
 
@@ -328,7 +330,7 @@ class OfbizXmlPatterns {
 
     static Capture includeFormTag() { return makeTagPattern('include-form') }
 
-    static Capture formTag() { return makeTagPattern(FORM) }
+    static Capture formTag() { return makeTagPattern('form') }
 
     static Capture lookupTag() { return makeTagPattern('lookup') }
 
@@ -338,13 +340,13 @@ class OfbizXmlPatterns {
 
     static Capture responseTag() { return makeTagPattern('response') }
 
-    static Capture serviceTag() { return makeTagPattern(SERVICE) }
+    static Capture serviceTag() { return makeTagPattern('service') }
 
-    static Capture groupTag() { return makeTagPattern(GROUP) }
+    static Capture groupTag() { return makeTagPattern('group') }
 
-    static Capture invokeTag() { return makeTagPattern(INVOKE) }
+    static Capture invokeTag() { return makeTagPattern('invoke') }
 
-    static Capture aliasTag() { return xmlTag().withName(ALIAS) }
+    static Capture aliasTag() { return xmlTag().withName('alias') }
 
     static Capture eventTagInSiteConfNs() {
         return xmlTag().withName("${SITE_CONF_NS_PREFIX}event").withNamespace(SITE_CONF_NS_URL)
@@ -356,7 +358,7 @@ class OfbizXmlPatterns {
     }
 
     static Capture withDynamicLocation() {
-        return xmlTag().withChild(xmlAttribute(LOCATION).withValue(string().contains(DYNAMIC_START)))
+        return xmlTag().withChild(xmlAttribute('location').withValue(string().contains('${')))
     }
 
     static Capture includeScreenInFormNs() {
@@ -414,7 +416,7 @@ class OfbizXmlPatterns {
     }
 
     static XmlAttributeValuePattern dynamicElement() {
-        return xmlAttributeValue().withValue(string().contains(DYNAMIC_START))
+        return xmlAttributeValue().withValue(string().contains('${'))
     }
 
     static Capture decoratorSectionTag() {

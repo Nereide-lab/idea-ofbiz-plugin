@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Added
+- [#6] Find usages on entities, views and services: ctrl+click on the name shows every usage, in xml, java and groovy
 ### Changed
 - [#NA] Updated IntelliJ Platform to 2026.3 and the IntelliJ Platform Gradle Plugin to 2.20.1
 - [#NA] Project is now built with Java 25, minimum supported IDE build is now 262

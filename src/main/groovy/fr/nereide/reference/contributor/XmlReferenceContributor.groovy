@@ -46,9 +46,9 @@ class XmlReferenceContributor extends PsiReferenceContributor {
                     new RequestMapReferenceProvider())
             registerReferenceProvider(OfbizXmlPatterns.RESPONSE_CALL,
                     new ViewMapReferenceProvider())
-            registerReferenceProvider(OfbizXmlPatterns.ENTITY_OR_VIEW_CALL,
+            registerReferenceProvider(OfbizXmlPatterns.ENTITY_OR_VIEW_REFERENCE,
                     new EntityReferenceProvider())
-            registerReferenceProvider(OfbizXmlPatterns.SERVICE_DEF_CALL,
+            registerReferenceProvider(OfbizXmlPatterns.SERVICE_DEF_REFERENCE,
                     new ServiceReferenceProvider())
             registerReferenceProvider(OfbizXmlPatterns.LABEL_CALL,
                     new UiLabelReferenceProvider())
